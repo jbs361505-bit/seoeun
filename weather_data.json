@@ -1,0 +1,37 @@
+import requests
+import json
+from datetime import datetime
+
+# 발급받은 API 인증키 (d8bf840f62d64cd0f1a6b347a1eb8eed74daad35938e72617e19082f3278266b)
+API_KEY = '여기에_발급받은_디코딩_API키를_입력하세요'
+
+# API 엔드포인트 (중기기온조회)
+url = 'http://apis.data.go.kr/1360000/MidFcstInfoService/getMidTa'
+
+# 파라미터 설정
+# tmFc(발표시각)는 최근 발표된 시각이어야 합니다. (예: 202605080600)
+# 매일 06시, 18시에 발표되므로 상황에 맞게 수정해야 합니다.
+params = {
+    'serviceKey': API_KEY,
+    'pageNo': '1',
+    'numOfRows': '10',
+    'dataType': 'JSON',
+    'regId': '11B10101', # 11B10101은 서울 예보구역 코드입니다.
+    'tmFc': '202605080600' # 발표시각 (YYYYMMDD0600 또는 YYYYMMDD1800)
+}
+
+try:
+    response = requests.get(url, params=params)
+    response.raise_for_status() # 에러 발생 시 예외 처리
+    
+    # JSON 데이터 파싱
+    data = response.json()
+    
+    # 데이터를 weather_data.json 파일로 저장
+    with open('weather_data.json', 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=4)
+        
+    print("성공적으로 weather_data.json 파일이 생성되었습니다!")
+
+except Exception as e:
+    print(f"데이터를 가져오는 중 오류가 발생했습니다: {e}")
